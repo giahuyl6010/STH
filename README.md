@@ -41,58 +41,9 @@
 
 ---
 
-## Cấu trúc mã nguồn
-
-```text
-studylock-app/
-├── study_helper_liquid.py   # Entry point, HTTP server nội bộ, AppState, WebviewShell, API
-├── floating_island.py       # Quản lý cửa sổ Desktop Overlay WebView2 cho Dynamic Island
-├── desktop_shell.py         # Tích hợp Win32 (icon, work area, drag/resize, tray, overlay phụ)
-├── music_library.py         # Quét nhạc local, đọc cover/metadata mutagen, upload & mở Explorer
-├── session.py               # Máy trạng thái phiên học (Normal / Parent / Jail)
-├── lock_guard.py            # Khóa bàn phím WH_KEYBOARD_LL, màn che đa màn hình, focus guard
-├── parent.py                # Băm & xác thực mật khẩu Parent (PBKDF2)
-├── storage.py               # Đọc/ghi dữ liệu JSON & tổng hợp lịch sử
-├── single_instance.py       # Đảm bảo chỉ chạy 1 tiến trình Neko Tick
-├── liquid_ui/
-│   ├── index.html           # Giao diện chính (chứa #dynamicIsland nguồn chuẩn)
-│   ├── style.css            # Liquid Glass, themes, wallpapers, dialog.danger, overlay styles
-│   ├── app.js               # Logic UI chính, i18n, drag-drop nhạc, đồng bộ Dynamic Island
-│   ├── island_overlay.js    # Adapter cho Desktop Overlay dùng chung DOM/CSS của In-app Island
-│   ├── neko-tick.png / .ico # Biểu tượng ứng dụng
-├── build_exe.bat            # Đóng gói NekoTick.exe bằng PyInstaller
-├── NekoTick.iss             # Script Inno Setup tạo NekoTick_Setup.exe
-├── version_info.txt         # Metadata phiên bản EXE
-├── requirements.txt         # Thư viện Python cần thiết
-└── test_*.py                # Bộ kiểm thử đơn vị (unittest)
-```
-
 ---
 
 ## Yêu cầu & Cài đặt chạy từ mã nguồn
 
 - **Hệ điều hành:** Windows 10 / 11 (có sẵn Microsoft Edge WebView2 Runtime).
 - **Python:** 3.10 trở lên.
-
-Cài đặt thư viện:
-```bat
-pip install -r requirements.txt
-pip install mutagen
-```
-
-Chạy ứng dụng:
-```bat
-python study_helper_liquid.py
-```
-
-Chạy bộ kiểm thử:
-```bat
-python -B -m unittest discover -q
-```
-
----
-
-## Đóng gói `.exe` & Bộ cài đặt Setup
-
-1. Chạy `build_exe.bat` để đóng gói `dist\NekoTick\NekoTick.exe` qua PyInstaller.
-2. *(Tùy chọn)* Mở `NekoTick.iss` bằng **Inno Setup Compiler** và bấm **Compile** để tạo file cài đặt `dist_setup\NekoTick_Setup.exe`.
