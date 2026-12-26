@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="vi" data-theme="dark" data-motion="on" data-wallpaper="aurora" data-accent="ocean">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Neko Tick</title>
+  <link rel="icon" type="image/png" href="/assets/neko-tick.png" />
+  <link rel="stylesheet" href="/assets/style.css" />
+</head>
+<body>
+  <!-- Invisible resize handles for frameless window -->
+  <div class="resize-handle r-n" data-edge="top"></div>
+  <div class="resize-handle r-s" data-edge="bottom"></div>
+  <div class="resize-handle r-w" data-edge="left"></div>
+  <div class="resize-handle r-e" data-edge="right"></div>
+  <div class="resize-handle r-nw" data-edge="top-left"></div>
+  <div class="resize-handle r-ne" data-edge="top-right"></div>
+  <div class="resize-handle r-sw" data-edge="bottom-left"></div>
+  <div class="resize-handle r-se" data-edge="bottom-right"></div>
+
+  <div class="app-shell">
+    <!-- Ambient dynamic wallpaper -->
+    <div class="ambient" aria-hidden="true">
+      <span class="orb orb-1"></span>
+      <span class="orb orb-2"></span>
+      <span class="orb orb-3"></span>
+      <div class="waves-layer">
+        <span class="wave w1"></span>
+        <span class="wave w2"></span>
+      </div>
+      <canvas id="stardustCanvas" class="stardust-canvas"></canvas>
+    </div>
+
+    <!-- Custom Frameless Liquid Glass Header -->
+    <header class="titlebar" id="titlebar">
+      <div class="brand">
+        <img class="brand-icon" src="/assets/neko-tick.png" alt="Neko Tick" />
+        <span class="brand-name">Neko Tick</span>
+      </div>
+
+      <nav class="tab-bar" role="tablist" aria-label="Điều hướng">
+        <span class="tab-indicator" id="tabIndicator" aria-hidden="true"></span>
+        <button class="tab-btn active" role="tab" data-tab="session">Phiên học</button>
+        <button class="tab-btn" role="tab" data-tab="music">Nghe nhạc</button>
+        <button class="tab-btn" role="tab" data-tab="history">Lịch sử</button>
+        <button class="tab-btn" role="tab" data-tab="settings">Cài đặt</button>
+      </nav>
+
+      <div class="win-actions">
+        <button class="icon-pill" id="quickThemeBtn" title="Đổi giao diện Sáng / Tối" aria-label="Đổi giao diện">
+          <svg class="i" viewBox="0 0 24 24"><path d="M20 14A8 8 0 1110 4a7 7 0 0010 10z"/></svg>
+        </button>
+        <div class="win-controls" id="winControls">
+          <button class="win-btn" id="btnMin" title="Thu nhỏ" aria-label="Thu nhỏ">
+            <svg viewBox="0 0 12 12"><line x1="1.5" y1="6" x2="10.5" y2="6"/></svg>
+          </button>
+          <button class="win-btn" id="btnMax" title="Phóng to" aria-label="Phóng to">
+            <svg id="maxIcon" viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8" rx="1"/></svg>
+            <svg id="restoreIcon" viewBox="0 0 12 12" style="display:none"><path d="M3.5 3.5V2h6.5v6.5h-1.5"/><rect x="2" y="3.5" width="6.5" height="6.5" rx="0.8"/></svg>
+          </button>
+          <button class="win-btn win-close" id="btnClose" title="Thu xuống khay hệ thống" aria-label="Đóng">
+            <svg viewBox="0 0 12 12"><line x1="2.2" y1="2.2" x2="9.8" y2="9.8"/><line x1="9.8" y1="2.2" x2="2.2" y2="9.8"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Dynamic Island Music Floating Player -->
+    <aside id="dynamicIsland" class="island hidden compact" aria-label="Trình phát nhạc nổi">
+      <div class="island-compact">
+        <div class="island-disc" id="islandDisc">
+          <span class="disc-hole"></span>
+        </div>
+        <div class="island-mini-title"><span id="islandMiniText">Chưa phát</span></div>
+        <div class="eq" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+        <div class="island-mini-bar"><i id="islandMiniProg"></i></div>
+      </div>
+
+      <div class="island-expanded">
+        <div class="island-top">
+          <div class="island-cover" id="islandCover"><span class="disc-hole"></span></div>
+          <div class="island-meta">
+            <b id="islandTitle">Chưa phát bài nào</b>
+            <small id="islandArtist">Nhạc trên máy</small>
+          </div>
+          <button class="island-circle-btn" id="islandFav" title="Yêu thích" aria-label="Yêu thích">
+            <svg class="i" viewBox="0 0 24 24"><path d="M12 20.5l-1.4-1.3C5.4 14.5 2 11.4 2 7.5 2 4.4 4.4 2 7.5 2c1.7 0 3.4.8 4.5 2.1C13.1 2.8 14.8 2 16.5 2 19.6 2 22 4.4 22 7.5c0 3.9-3.4 7-8.6 11.7L12 20.5z"/></svg>
+          </button>
+          <button class="island-circle-btn" id="islandDetach" title="Tách ra ngoài cửa sổ" aria-label="Tách Dynamic Island">
+            <svg class="i" viewBox="0 0 24 24"><path d="M14 3h7v7M10 14L21 3M21 14v5a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h5"/></svg>
+          </button>
+        </div>
+
+        <div class="island-seek-wrap">
+          <input id="islandSeek" type="range" min="0" max="100" value="0" aria-label="Tua nhạc" />
+          <div class="island-times"><span id="islandCur">0:00</span><span id="islandDur">0:00</span></div>
+        </div>
+
+        <div class="island-bottom">
+          <button class="island-circle-btn" id="islandShuffle" title="Lặp / Ngẫu nhiên" aria-label="Lặp lại">
+            <svg class="i" viewBox="0 0 24 24"><path d="M17 2l4 4-4 4M3 11v-1a4 4 0 014-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 01-4 4H3"/></svg>
+          </button>
+
+          <div class="island-transport">
+            <button class="island-circle-btn" id="islandPrev" aria-label="Bài trước">
+              <svg class="i-fill" viewBox="0 0 24 24"><path d="M6 5h2v14H6zM19 5v14L9 12z"/></svg>
+            </button>
+            <button class="island-play-btn" id="islandPlay" aria-label="Phát hoặc tạm dừng">
+              <svg class="i-fill" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            </button>
+            <button class="island-circle-btn" id="islandNext" aria-label="Bài sau">
+              <svg class="i-fill" viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM5 5v14l10-7z"/></svg>
+            </button>
+          </div>
+
+          <div class="island-vol-wrap" id="islandVolWrap">
+            <button class="island-circle-btn" id="islandVolBtn" aria-label="Âm lượng">
+              <svg class="i-fill" viewBox="0 0 24 24"><path d="M4 9v6h4l5 5V4L8 9zM15.5 8.5v7a4 4 0 000-7z"/></svg>
+            </button>
+            <div class="island-vol-expand">
+              <input id="islandVol" type="range" min="0" max="100" value="80" aria-label="Âm lượng nổi" />
+              <span id="islandVolPct">80%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main View Container -->
+    <main class="views">
+      <!-- ================= TAB 1: PHIÊN HỌC v2 ================= -->
+      <section class="view active view-session" id="view-session">
+        <div id="sessionPanel">
+          <div class="dial">
+            <svg viewBox="0 0 200 200">
+              <defs>
+                <linearGradient id="dialGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop style="stop-color: var(--accent-a)"/>
+                  <stop offset="1" style="stop-color: var(--accent-b)"/>
+                </linearGradient>
+              </defs>
+              <circle cx="100" cy="100" r="96" pathLength="60" class="dial-ticks" stroke-width="5" stroke-dasharray=".12 .88"/>
+              <circle cx="100" cy="100" r="84" class="dial-track" stroke-width="7"/>
+              <circle id="dialArc" cx="100" cy="100" r="84" pathLength="100" stroke="url(#dialGrad)" stroke-width="7" stroke-linecap="round" stroke-dasharray="100"/>
+            </svg>
+            <div class="dial-center">
+              <small id="sessionStatus">Sẵn sàng</small>
+              <div id="sessionTime">25:00</div>
+              <small class="dial-end">
+                <svg class="i" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 21h4"/></svg>
+                <span id="sessionEndTime">--:--</span>
+              </small>
+            </div>
+          </div>
+
+          <div class="g3" id="steppers"></div>
+          <div class="g5" id="presets"></div>
+          <div class="g3" id="modeCards"></div>
+          <div class="g3 act">
+            <button id="btnStart" class="btn-primary"></button>
+            <button id="btnPause" disabled></button>
+            <button id="btnStop" disabled></button>
+          </div>
+          <div class="storage-alert hidden" id="storageAlert"></div>
+        </div>
+      </section>
+
+      <!-- ================= TAB 2: NGHE NHẠC LOCAL ================= -->
+      <section class="view view-music" id="view-music">
+        <div id="musicWrap">
+          <div class="music-head">
+            <div>
+              <h2>Nghe nhạc</h2>
+              <p><span data-i18n="downloadNotePrefix">Sao chép liên kết từ video/bài hát bạn muốn trên</span> <mark id="dlLabel1">[tên web 1]</mark> <span data-i18n="downloadNoteAnd">hoặc</span> <mark id="dlLabel2">[tên web 2]</mark> <span data-i18n="downloadNoteAfter">rồi truy cập đường dẫn tương ứng bên dưới → dán link → tải xuống nhạc → thêm vào thư mục bạn chọn (VD: Music).</span> </p>
+            </div>
+            <div class="dl-row">
+              <button class="dl-btn green" id="dlBtn1">Tải nhạc Spotify</button>
+              <button class="dl-btn red" id="dlBtn2">Tải nhạc YouTube</button>
+            </div>
+          </div>
+
+          <div class="path-row music-action-row">
+            <div class="music-open-group">
+              <button id="btnOpenMusicFolder" class="pill-accent">Mở thư mục</button>
+              <span class="music-drop-hint" id="musicDropHint">Thả file bài nhạc của bạn (mp3, m4a,...) vào thư mục này để thêm vào</span>
+            </div>
+            <button id="btnRefreshMusic" class="pill-accent">↻ Làm mới</button>
+          </div>
+
+          <div class="music-frame">
+            <div class="music-scroll">
+              <div class="music-hero">
+                <div class="hero-cover" id="heroCover">♥</div>
+                <div class="hero-meta">
+                  <small>Playlist</small>
+                  <h3 id="heroTitle">Tất cả</h3>
+                  <small id="heroCount">0 bài</small>
+                </div>
+              </div>
+
+              <div class="music-tools">
+                <button id="musicBigPlay" aria-label="Phát hoặc tạm dừng"></button>
+                <button id="musicShuffle" aria-label="Phát ngẫu nhiên" title="Phát ngẫu nhiên"></button>
+              </div>
+
+              <div id="albumStrip" class="album-strip"></div>
+
+              <div class="song-cols">
+                <span class="no">#</span>
+                <span></span>
+                <span>Tiêu đề</span>
+                <span class="album-col">Album</span>
+                <span class="dur-col">Thời lượng</span>
+              </div>
+
+              <div id="songList" class="song-list"></div>
+            </div>
+
+            <div class="music-bar">
+              <div class="np">
+                <b id="barNow">Chưa phát bài nào</b>
+                <small id="barArtist"></small>
+              </div>
+              <div class="bar-mid">
+                <div class="bar-btns">
+                  <button id="barPrev" aria-label="Bài trước"></button>
+                  <button id="barPlay" aria-label="Phát hoặc tạm dừng"></button>
+                  <button id="barNext" aria-label="Bài sau"></button>
+                </div>
+                <div class="bar-line">
+                  <small id="barCur">0:00</small>
+                  <input id="barSeek" type="range" min="0" max="100" value="0" aria-label="Tua" />
+                  <small id="barDur">0:00</small>
+                </div>
+              </div>
+              <div class="bar-vol">
+                <span id="barVolIcon"></span>
+                <input id="barVol" type="range" min="0" max="100" value="80" aria-label="Âm lượng" />
+              </div>
+            </div>
+          </div>
+          <audio id="audioEl" preload="metadata"></audio>
+        </div>
+        <div id="musicDropOverlay" class="music-drop-overlay" aria-hidden="true">
+          <div class="drop-card">
+            <svg class="i" viewBox="0 0 24 24"><path d="M12 16V4m0 0l-4 4m4-4l4 4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+            <b id="dropOverlayTitle">Thả file nhạc vào đây để thêm vào</b>
+            <small id="dropOverlaySub">Hỗ trợ .mp3, .m4a, .wav, .ogg, .flac</small>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= TAB 3: LỊCH SỬ ================= -->
+      <section class="view view-history" id="view-history">
+        <div class="history-wrap">
+          <div class="history-head">
+            <div>
+              <h2>Lịch sử học tập</h2>
+              <p>Lưu trên máy bạn, không gửi ra ngoài</p>
+            </div>
+            <button id="btnClearHistory" class="danger-pill">
+              <svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
+              Xóa lịch sử
+            </button>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card">
+              <small><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Hôm nay</small>
+              <b id="statToday">0 phút</b>
+            </div>
+            <div class="stat-card">
+              <small><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>7 ngày qua</small>
+              <b id="statWeek">0 phút</b>
+            </div>
+            <div class="stat-card">
+              <small><svg class="i" viewBox="0 0 24 24"><path d="M6 20V10M12 20V4M18 20v-7"/></svg>Tổng số phiên</small>
+              <b id="statTotal">0</b>
+            </div>
+            <div class="stat-card chart-card">
+              <div class="mini-bars" id="weeklyChart"></div>
+            </div>
+          </div>
+
+          <div class="timeline" id="historyList"></div>
+        </div>
+      </section>
+
+      <!-- ================= TAB 4: CÀI ĐẶT ================= -->
+      <section class="view view-settings" id="view-settings">
+        <div class="settings-wrap">
+          <h2>Cài đặt</h2>
+
+          <div class="settings-grid">
+            <div class="s-card" style="--a:var(--accent-a);--b:var(--accent-b)">
+              <div class="s-title">
+                <span class="s-ico"><svg class="i" viewBox="0 0 24 24"><path d="M20 14A8 8 0 1110 4a7 7 0 0010 10z"/></svg></span>
+                Giao diện
+              </div>
+              <label class="s-row">
+                <span><b data-i18n="setDarkTitle">Giao diện tối</b></span>
+                <input type="checkbox" class="toggle" id="setDark" checked />
+              </label>
+              <label class="s-row">
+                <span><b data-i18n="setMotionTitle">Hiệu ứng chuyển động</b></span>
+                <input type="checkbox" class="toggle" id="setMotion" checked />
+              </label>
+              <div class="s-row s-row-stack">
+                <span><b data-i18n="setLangTitle">Ngôn ngữ</b></span>
+                <select id="setLang" class="glass-select" aria-label="Language">
+                  <option value="vi">Tiếng Việt - Vietnamese</option>
+                  <option value="en">Tiếng Anh - English</option>
+                </select>
+              </div>
+              <div class="s-row s-row-stack">
+                <span><b data-i18n="setWallpaperTitle">Hình nền động</b></span>
+                <select id="setWallpaper" class="glass-select" aria-label="Wallpaper">
+                  <option value="aurora">Aurora (Cực quang)</option>
+                  <option value="waves">Waves (Sóng ánh sáng)</option>
+                  <option value="stardust">Stardust (Mưa sao)</option>
+                  <option value="pulse">Pulse (Nhịp thở)</option>
+                  <option value="static">Static (Tĩnh)</option>
+                </select>
+              </div>
+              <div class="s-row s-row-stack">
+                <span><b data-i18n="setAccentTitle">Màu giao diện</b></span>
+                <div class="accent-swatches" id="accentSwatches" role="radiogroup" aria-label="Màu giao diện">
+                  <button type="button" class="swatch" data-accent="ocean" title="Ocean" style="--sw-a:#72d0e0;--sw-b:#8b8cff"></button>
+                  <button type="button" class="swatch" data-accent="sakura" title="Sakura" style="--sw-a:#ff8fb1;--sw-b:#c084fc"></button>
+                  <button type="button" class="swatch" data-accent="emerald" title="Emerald" style="--sw-a:#34d399;--sw-b:#22d3ee"></button>
+                  <button type="button" class="swatch" data-accent="sunset" title="Sunset" style="--sw-a:#fb923c;--sw-b:#f43f5e"></button>
+                  <button type="button" class="swatch" data-accent="violet" title="Violet" style="--sw-a:#a78bfa;--sw-b:#60a5fa"></button>
+                  <button type="button" class="swatch" data-accent="gold" title="Gold" style="--sw-a:#fbbf24;--sw-b:#fb923c"></button>
+                </div>
+              </div>
+            </div>
+
+            <div class="s-card" style="--a:#1ed760;--b:#0f8f6f">
+              <div class="s-title">
+                <span class="s-ico"><svg class="i" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13M9 18a3 3 0 11-6 0 3 3 0 016 0zM20 16a3 3 0 11-6 0 3 3 0 016 0z"/></svg></span>
+                Âm thanh
+              </div>
+              <label class="s-row">
+                <span><b data-i18n="setBellTitle">Chuông hoàn thành</b></span>
+                <input type="checkbox" class="toggle" id="setBell" checked />
+              </label>
+              <div class="s-row">
+                <span><b data-i18n="setVolumeTitle">Âm lượng tổng</b></span>
+                <span class="vol-ctrl">
+                  <input type="range" id="setVolume" min="0" max="100" value="70" aria-label="Âm lượng tổng" />
+                  <span id="setVolPct">70%</span>
+                </span>
+              </div>
+              <div class="s-row">
+                <span class="music-path-meta"><b data-i18n="setMusicFolderTitle">Thư mục nhạc</b><small id="settingsMusicPath" title="">Chưa chọn thư mục nhạc</small></span>
+                <button id="btnChooseFolder" class="pill-accent">Chọn thư mục</button>
+              </div>
+            </div>
+
+            <div class="s-card" style="--a:#ff5c75;--b:#c2541f">
+              <div class="s-title">
+                <span class="s-ico"><svg class="i" viewBox="0 0 24 24"><path d="M6 11h12v10H6zM8 11V8a4 4 0 018 0v3M12 15v2"/></svg></span>
+                Khóa phiên học
+              </div>
+              <div class="s-row">
+                <span><b data-i18n="setParentTitle">Mật khẩu Parent</b><small id="parentStatusText">Chưa thiết lập</small></span>
+                <button id="btnChangePw" class="pill-accent">Thiết lập</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Password Change / Setup Dialog -->
+  <dialog id="pwDialog" class="glass-dialog">
+    <h3 id="pwDlgTitle">Đổi mật khẩu Parent</h3>
+    <input type="password" id="pwOld" placeholder="Mật khẩu cũ" />
+    <input type="password" id="pwNew" placeholder="Mật khẩu mới (ít nhất 4 ký tự)" />
+    <input type="password" id="pwAgain" placeholder="Nhập lại mật khẩu mới" />
+    <p class="dlg-err" id="pwErr"></p>
+    <div class="dlg-actions">
+      <button id="pwCancel" class="dlg-ghost">Hủy</button>
+      <button id="pwSave" class="pill-accent">Lưu</button>
+    </div>
+  </dialog>
+
+  <!-- Verify Parent Password to Stop Dialog -->
+  <dialog id="stopParentDialog" class="glass-dialog">
+    <h3>Xác nhận dừng Parent mode</h3>
+    <p class="dlg-desc">Nhập mật khẩu Parent để kết thúc sớm và mở khóa màn hình.</p>
+    <input type="password" id="stopPwInput" placeholder="Mật khẩu Parent" />
+    <p class="dlg-err" id="stopPwErr"></p>
+    <div class="dlg-actions">
+      <button id="stopPwCancel" class="dlg-ghost">Hủy</button>
+      <button id="stopPwConfirm" class="pill-accent">Xác nhận dừng</button>
+    </div>
+  </dialog>
+
+  <!-- Generic Confirmation Dialog -->
+  <dialog id="confirmDialog" class="glass-dialog">
+    <h3 id="cfTitle">Xác nhận</h3>
+    <p class="dlg-desc" id="cfBody"></p>
+    <div class="dlg-actions">
+      <button id="cfCancel" class="dlg-ghost">Hủy</button>
+      <button id="cfOk" class="pill-accent">Đồng ý</button>
+    </div>
+  </dialog>
+
+  <!-- Jail Mode Danger Warning Dialog (1/2 & 2/2 with 3s countdown) -->
+  <dialog id="jailDialog" class="danger">
+    <div class="tape"></div>
+    <svg class="sign" viewBox="0 0 100 90" aria-hidden="true">
+      <path d="M50 4L97 86H3Z" fill="#ff3b52" stroke="#ffd0d5" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M50 32v26" stroke="#fff" stroke-width="9" stroke-linecap="round"/>
+      <circle cx="50" cy="72" r="6" fill="#fff"/>
+    </svg>
+    <h3 id="jailDlgTitle">CẢNH BÁO: JAIL MODE</h3>
+    <div id="jailDlgBody"></div>
+    <div class="acts">
+      <button type="button" id="jailCancel">Thôi, quay lại</button>
+      <button type="button" id="jailGo" class="go">Tôi hiểu (1/2)</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast"></div>
+  <script src="/assets/app.js"></script>
+</body>
+</html>

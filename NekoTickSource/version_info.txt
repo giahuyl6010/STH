@@ -1,0 +1,14 @@
+VSVersionInfo(
+  ffi=FixedFileInfo(filevers=(1,0,0,0), prodvers=(1,0,0,0)),
+  kids=[
+    StringFileInfo([StringTable('040904B0', [
+      StringStruct('CompanyName', 'HG Vibecode Finalboss'),
+      StringStruct('FileDescription', 'Neko Tick'),
+      StringStruct('FileVersion', '1.0.0'),
+      StringStruct('ProductName', 'Neko Tick'),
+      StringStruct('ProductVersion', '1.0.0'),
+      StringStruct('OriginalFilename', 'NekoTick.exe'),
+    ])]),
+    VarFileInfo([VarStruct('Translation', [1033, 1200])])
+  ]
+)
